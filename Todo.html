@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Todo App</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f4f4f4;
+    }
+
+    .container {
+      width: 350px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #00AA2F;
+      color: #fff;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 15px;
+    }
+
+    li {
+      background: #eee;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-btn {
+      background: red;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .edit-btn {
+      background: orange;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .right {
+      display: flex;
+      gap: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Todo App</h1>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Enter task">
+      <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const ul = document.getElementById('taskList');
+
+    let editItem = null;
+
+    // Add with button
+    addBtn.addEventListener('click', addTask);
+
+    // Add with Enter key
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    function addTask() {
+
+      const value = taskInput.value.trim();
+
+      if (value === '') {
+        alert('Please enter a task');
+        return;
+      }
+
+      // EDIT MODE
+      if (editItem !== null) {
+        editItem.innerText = value;
+        editItem = null;
+        addBtn.textContent = 'Add';
+        taskInput.value = '';
+        taskInput.focus();
+        return;
+      }
+
+      // CREATE ELEMENTS
+      const li = document.createElement('li');
+
+      const left = document.createElement('div');
+      left.classList.add('left');
+
+      const right = document.createElement('div');
+      right.classList.add('right');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+
+      const span = document.createElement('span');
+      span.innerText = value;
+
+      // Checkbox logic
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) {
+          span.style.textDecoration = 'line-through';
+          span.style.opacity = '0.5';
+        } else {
+          span.style.textDecoration = 'none';
+          span.style.opacity = '1';
+        }
+      });
+
+      // Delete button
+      const deleteBtn = document.createElement('button');
+      deleteBtn.innerText = 'Delete';
+      deleteBtn.classList.add('delete-btn');
+      deleteBtn.onclick = () => li.remove();
+
+      // Edit button
+      const editBtn = document.createElement('button');
+      editBtn.innerText = 'Edit';
+      editBtn.classList.add('edit-btn');
+      editBtn.onclick = () => {
+        taskInput.value = span.innerText;
+        editItem = span;
+        addBtn.textContent = 'Update';
+        taskInput.focus();
+      };
+
+      // APPEND
+      left.appendChild(checkbox);
+      left.appendChild(span);
+
+      right.appendChild(editBtn);
+      right.appendChild(deleteBtn);
+
+      li.appendChild(left);
+      li.appendChild(right);
+
+      ul.appendChild(li);
+
+      // RESET
+      taskInput.value = '';
+      taskInput.focus();
+    }
+  </script>
+
+</body>
+</html>
